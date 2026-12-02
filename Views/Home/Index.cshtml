@@ -1,0 +1,48 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>
+
+<div id="map" style="width: 100%; height: 500px;"></div>
+<link rel="stylesheet" href="https://atlas.microsoft.com/sdk/css/atlas.min.css?api-version=3.0" />
+<script src="https://atlas.microsoft.com/sdk/js/atlas.min.js?api-version=3.0"></script>
+<script>
+    var map, datasource, line;
+    var map = new atlas.Map('map', {
+        center: [-95.7715563417, 40.9672433944],
+        zoom: 3,
+        view: 'Auto',
+        authOptions: {
+            authType: 'subscriptionKey',
+            subscriptionKey: '@Configuration["AzureMaps:SubscriptionKey"]'
+        }
+    });
+
+    map.events.add('ready', function () {
+        //Create a data source and add it to the map.
+        datasource = new atlas.source.DataSource();
+        map.sources.add(datasource);
+
+        var mapMarkers = @Html.Raw(ViewBag.MapMarkers);
+        mapMarkers.forEach(eachMapMarker);
+
+        function eachMapMarker(item, index, arr) {
+            var marker = new atlas.HtmlMarker({
+                color: item.Color,
+                text: item.Label,
+                position: [item.Longitude, item.Latitude],
+            })
+            map.markers.add(marker);
+            map.events.add('click', marker, () => {
+                window.location.href = "";
+            });
+
+        }
+
+    });
+</script>

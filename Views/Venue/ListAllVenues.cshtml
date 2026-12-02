@@ -1,0 +1,63 @@
+﻿@model IEnumerable<Venue>
+@{
+    ViewData["Title"] = "ListAllVenues";
+}
+
+<h1>ListAllVenues</h1>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Venue Name</th>
+            <th>Address</th>
+            <th>Type</th>
+            <th>Capacity</th>
+            <th>Next Event</th>
+            <th># of Events</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach(Venue currentVenue in Model)
+        {
+            <tr>
+                <td>@currentVenue.VenueName</td>
+                <td>@currentVenue.AddressFriendlyName</td>
+                <td>@currentVenue.VenueType</td>
+                <td>@currentVenue.Capacity</td>
+                @if (currentVenue.Events.Where(e => e.DateTime >= DateTime.Now).Any())
+                {
+                    <td>@currentVenue.Events.Where(e => e.DateTime == DateTime.Now).OrderBy(e => e.DateTime).First().EventName - @currentVenue.Events.Where(e => e.DateTime == DateTime.Now).OrderBy(e => e.DateTime).First().DateTime</td>
+                }
+                else
+                {
+                    <td>No upcoming events!</td>
+                }
+                <td>@currentVenue.Events.Count</td>
+                <td>
+                    @if(currentVenue.Events.Any())
+					{
+						<a class="btn btn-outline-primary" asp-controller="Event" asp-action="SearchEventsResults" asp-route-VenueID="@currentVenue.VenueID">@currentVenue.Events.Count</a>
+					}
+					else
+					{
+						<a class="btn btn-outline-primary disabled" asp-controller="Event" asp-action="SearchEventResult" asp-route-VenueID="@currentVenue.VenueID">@currentVenue.Events.Count</a>
+					}
+                </td>
+				@if (User.IsInRole("Employee"))
+				{
+					<td>
+						<a class="btn btn-success" asp-controller="Event" asp-action="AddEvent" asp-route-VenueID="@currentVenue.VenueID">New Event</a>
+					</td>
+				}
+				
+                
+
+            </tr>
+        }
+
+
+        
+    </tbody>
+
+</table>

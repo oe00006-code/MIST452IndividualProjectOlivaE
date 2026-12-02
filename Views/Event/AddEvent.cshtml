@@ -1,0 +1,41 @@
+﻿@using SP26ConcertMVCEdwards.ViewModels
+@model EventViewModel
+
+<h1>New Event</h1>
+
+<div asp-validation-summary="All" class="text-danger" ></div>
+
+<form asp-controller="Event" asp-action="AddEvent" method="post">
+
+	<div class="form-group">
+		<label class="form-label">Event Name</label>
+		<input class="form-controll" asp-for="EventName" />
+	</div>
+
+	<div class="form-group">
+		<label class="form-label">Date/Time</label>
+		<input class="form-controll" asp-for="DateTime" />
+	</div>
+
+	<div class="form-group">
+		<label class="form-label">Open Seating?</label>
+		<input class="form-check-input" asp-for="OpenSeatingAvailable" type="checkbox"/>
+	</div>
+
+	<div class="form-group">
+		<label class="form-label">General Admission Price</label>
+		<input class="form-controll" asp-for="GeneralAdmissionPrice" />
+	</div>
+
+	<div class="from-group">
+		<label class="form-label">Venue</label>
+		<select class="form-control" asp-for="VenueID" asp-items="@ViewBag.VenueDropdown">
+		</select>
+	</div>
+
+	<br />
+
+	<button type="submit" class="btn btn-success">Add Event</button>
+
+
+</form>

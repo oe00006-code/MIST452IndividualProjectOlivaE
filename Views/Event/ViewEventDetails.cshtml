@@ -1,0 +1,66 @@
+﻿@model Event
+
+<h1>@Model.EventName</h1>
+
+<h3>Event Details</h3>
+
+@if (Model.DateTime.HasValue && Model.DateTime.Value >= DateTime.Now) {
+    @if(Model.Tickets.Count < Model.Venue.Capacity){
+        <a asp-controller="Ticket" asp-action="ConfirmPurchaseTicket" asp-route-eventID="@Model.EventID" class="btn btn-success">Purchase Ticket</a>
+        
+        @if(Model.Tickets.Count/Model.Venue.Capacity >= 0.90 || Model.Venue.Capacity - Model.Tickets.Count <= 5)
+        {
+            <p class="text-danger">Almost Sold Out!</p>
+        }
+    }
+    else
+    {
+        <button disabled class="btn">Sold Out!</button>
+    }
+}
+else
+{
+    <p>This event has already occurred or is TBD.</p>
+}
+
+<table class="table table-bordered table-striped">
+    <tr>
+        <td>Date</td>
+        @if(Model.DateTime.HasValue){
+            <td>@Model.DateTime</td>
+        }
+        else
+        {
+            <td>TBD</td>
+        }
+    </tr>
+    <tr>
+        <td>General Admission Price</td>
+        <td>@Model.GeneralAdmissionPrice.ToString("C")</td>
+    </tr>
+</table>
+
+<h3>Venue Information</h3>
+<div>
+    <p>@Model.Venue.VenueName</p>
+    <p>@Model.Venue.AddressFriendlyName</p>
+    <p><b>Capacity:</b> @Model.Venue.Capacity</p>
+</div>
+
+<h3>Artists</h3>
+<div>
+    @if (!Model.Artists.Any())
+    {
+        <p>Artist TBD</p>
+    }
+    else
+    {
+        <ul>
+            @foreach(Artist artist in Model.Artists)
+            {
+                <li>@artist.FullName</li>
+            }
+        </ul>
+    }
+    
+</div>
