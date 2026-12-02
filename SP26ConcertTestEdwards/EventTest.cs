@@ -186,7 +186,7 @@ namespace SP26ConcertTestEdwards
             venue = new Venue("Venue2", "Add1", null, "City", "State", "Zip", "USA", VenueType.Indoor, 100);
             venue.VenueID = 2;
             Event @event = new Event(venue, "NewEvent", null, true, 100);
-            Artist olivia = new Artist("Olivia", "Edwards");
+            Artist olivia = new Artist("Test", "Artist");
             olivia.ArtistID = 1;
             Genre genre = new Genre("HipHop");
             genre.GenreID = 1; 
