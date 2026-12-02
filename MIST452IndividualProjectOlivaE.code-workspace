@@ -1,0 +1,41 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/.vs"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/Areas"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/bin"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/Controllers"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/Data"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/Models"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/obj"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/Properties"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/ViewModels"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/Views"
+		},
+		{
+			"path": "../OneDrive/Desktop/MIST 450/SP26ConcertMVCEdwards/wwwroot"
+		}
+	],
+	"settings": {}
+}
