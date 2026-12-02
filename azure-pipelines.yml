@@ -1,0 +1,58 @@
+# Build, Test, and Release pipeline for the MIST452 Individual Project
+# Runs every time code is pushed to the MIST452IndividualProjectEdwards branch.
+#   1. Build   - compile the web app, class library, and test project
+#   2. Test    - run the xUnit unit tests (results show on the pipeline's "Tests" tab)
+#   3. Release - publish the web app as a .zip artifact, ready to deploy
+
+trigger:
+- MIST452IndividualProjectEdwards
+
+pool:
+  # Same agent pool used in class. If your organization has Microsoft-hosted agents
+  # available instead, replace the line below with:   vmImage: 'ubuntu-latest'
+  name: 'EdwardsPool'
+
+variables:
+  buildConfiguration: 'Release'
+  solution: 'SP26ConcertMVCEdwards.sln'
+
+steps:
+# make sure the agent has the .NET 9 SDK this project targets
+- task: UseDotNet@2
+  displayName: 'Install .NET 9 SDK'
+  inputs:
+    packageType: 'sdk'
+    version: '9.0.x'
+
+# ---------- 1. BUILD ----------
+- script: dotnet build $(solution) -c $(buildConfiguration)
+  displayName: 'Build ASP.NET Core Application'
+  workingDirectory: '.'
+
+# ---------- 2. TEST ----------
+- task: DotNetCoreCLI@2
+  condition: succeeded()
+  displayName: 'Run Unit Tests'
+  inputs:
+    command: 'test'
+    projects: '**/*Test*/*.csproj'
+    arguments: '-c $(buildConfiguration) --no-build'
+    publishTestResults: true
+
+# ---------- 3. RELEASE ----------
+- task: DotNetCoreCLI@2
+  condition: succeeded()
+  displayName: 'Publish Built Application'
+  inputs:
+    command: 'publish'
+    publishWebProjects: true
+    arguments: '-c $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+    zipAfterPublish: true
+
+- task: PublishBuildArtifacts@1
+  condition: succeeded()
+  displayName: 'Upload Release Artifact'
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'drop'
+    publishLocation: 'Container'
