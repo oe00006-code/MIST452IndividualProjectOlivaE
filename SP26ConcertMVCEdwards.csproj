@@ -17,7 +17,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\source\repos\SP26ConcertClassLibraryEdwards\SP26ConcertClassLibraryEdwards.csproj" />
+    <ProjectReference Include="SP26ConcertClassLibraryEdwards\SP26ConcertClassLibraryEdwards.csproj" />
+  </ItemGroup>
+
+  <!-- The class library and test project live in subfolders of this repo, but they are
+       separate projects: keep the web project from compiling their files a second time. -->
+  <ItemGroup>
+    <Compile Remove="SP26ConcertClassLibraryEdwards\**;SP26ConcertTestEdwards\**" />
+    <Content Remove="SP26ConcertClassLibraryEdwards\**;SP26ConcertTestEdwards\**" />
+    <None Remove="SP26ConcertClassLibraryEdwards\**;SP26ConcertTestEdwards\**" />
+    <EmbeddedResource Remove="SP26ConcertClassLibraryEdwards\**;SP26ConcertTestEdwards\**" />
   </ItemGroup>
 
   <ItemGroup>

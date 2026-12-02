@@ -28,8 +28,10 @@ namespace SP26ConcertMVCEdwards.Controllers
         private bool IsDuplicateEvent(EventViewModel viewModel)
         {
             DateTime newDate = viewModel.DateTime.Value;
+            //EventID is 0 for a brand-new event (nothing to skip); above 0 means we're editing that event
+            bool isEdit = viewModel.EventID > 0;
             return this.iEventRepo.GetAllEvents().Any(e =>
-                e.EventID != viewModel.EventID &&
+                !(isEdit && e.EventID == viewModel.EventID) &&
                 e.Venue.VenueID == viewModel.VenueID &&
                 e.DateTime != null &&
                 e.DateTime.Value.Date == newDate.Date &&
@@ -67,9 +69,11 @@ namespace SP26ConcertMVCEdwards.Controllers
                 events = events.Where(e => e.DateTime.Value.Date == viewModel.DateTime).ToList();
             }
 
-            if (!String.IsNullOrEmpty(viewModel.EventName))
+            if (!String.IsNullOrWhiteSpace(viewModel.EventName))
             {
-                events = events.Where(e => e.EventName.ToLower().Contains(viewModel.EventName.ToLower())).ToList();
+                //ignore extra spaces and upper/lower case, so " CountrY" still finds "Country Music Festival"
+                string searchName = viewModel.EventName.Trim().ToLower();
+                events = events.Where(e => e.EventName.ToLower().Contains(searchName)).ToList();
             }
 
             if (viewModel.ArtistID != null)

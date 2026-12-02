@@ -5,9 +5,9 @@ VisualStudioVersion = 18.10.12224.181 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SP26ConcertMVCEdwards", "SP26ConcertMVCEdwards.csproj", "{B44B9844-8F1D-490D-8DCF-61C14BEE9960}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SP26ConcertClassLibraryEdwards", "..\source\repos\SP26ConcertClassLibraryEdwards\SP26ConcertClassLibraryEdwards.csproj", "{8E8B4D54-ED3A-41DB-A052-E3374BD7970D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SP26ConcertClassLibraryEdwards", "SP26ConcertClassLibraryEdwards\SP26ConcertClassLibraryEdwards.csproj", "{8E8B4D54-ED3A-41DB-A052-E3374BD7970D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SP26ConcertTestEdwards", "..\source\repos\SP26ConcertMVCEdwards\SP26ConcertTestEdwards\SP26ConcertTestEdwards.csproj", "{5E09F231-A84F-42E5-A020-4FF9F5CFC5B8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SP26ConcertTestEdwards", "SP26ConcertTestEdwards\SP26ConcertTestEdwards.csproj", "{5E09F231-A84F-42E5-A020-4FF9F5CFC5B8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
