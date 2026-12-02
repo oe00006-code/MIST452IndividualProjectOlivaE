@@ -1,3 +1,51 @@
 ﻿@model IEnumerable<Ticket>
+@{
+    ViewData["Title"] = "My Tickets";
+}
 
-<></>
+<h1><i class="bi bi-ticket-perforated"></i> My Tickets</h1>
+
+@if (!Model.Any())
+{
+    <p>You haven't purchased any tickets yet.</p>
+    <a class="btn btn-primary" asp-controller="Event" asp-action="SearchEvents"><i class="bi bi-search"></i> Find an Event</a>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Date & Time</th>
+                <th>Venue</th>
+                <th>Seat</th>
+                <th>Cost</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (Ticket ticket in Model.OrderBy(t => t.Event.DateTime))
+            {
+                <tr>
+                    <td>
+                        <a asp-controller="Event" asp-action="ViewEventDetails" asp-route-eventID="@ticket.Event.EventID">@ticket.Event.EventName</a>
+                    </td>
+                    <td>@(ticket.Event.DateTime.HasValue ? ticket.Event.DateTime.ToString() : "TBD")</td>
+                    <td>@ticket.Event.Venue?.VenueName</td>
+                    <td>
+                        @if (ticket.Seat != null)
+                        {
+                            <span>@ticket.Seat.Row?.Section?.SectionName, Row @ticket.Seat.Row?.Name, Seat @ticket.Seat.Name</span>
+                        }
+                        else
+                        {
+                            <span>General Admission</span>
+                        }
+                    </td>
+                    <td>@ticket.Cost.ToString("C")</td>
+                    <td>@(ticket.Paid ? "Paid" : "Held")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

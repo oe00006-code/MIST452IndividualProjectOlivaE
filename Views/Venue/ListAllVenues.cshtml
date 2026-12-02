@@ -1,9 +1,9 @@
 ﻿@model IEnumerable<Venue>
 @{
-    ViewData["Title"] = "ListAllVenues";
+    ViewData["Title"] = "All Venues";
 }
 
-<h1>ListAllVenues</h1>
+<h1><i class="bi bi-building"></i> All Venues</h1>
 
 <table class="table table-bordered table-striped">
     <thead>
@@ -14,50 +14,56 @@
             <th>Capacity</th>
             <th>Next Event</th>
             <th># of Events</th>
+            @if (User.IsInRole("Employee"))
+            {
+                <th>Actions</th>
+            }
         </tr>
     </thead>
 
     <tbody>
-        @foreach(Venue currentVenue in Model)
+        @foreach (Venue currentVenue in Model)
         {
+            //soonest event that hasn't happened yet (null if there isn't one)
+            Event? nextEvent = currentVenue.Events
+                .Where(e => e.DateTime.HasValue && e.DateTime.Value >= DateTime.Now)
+                .OrderBy(e => e.DateTime)
+                .FirstOrDefault();
+
             <tr>
                 <td>@currentVenue.VenueName</td>
                 <td>@currentVenue.AddressFriendlyName</td>
                 <td>@currentVenue.VenueType</td>
                 <td>@currentVenue.Capacity</td>
-                @if (currentVenue.Events.Where(e => e.DateTime >= DateTime.Now).Any())
+                @if (nextEvent != null)
                 {
-                    <td>@currentVenue.Events.Where(e => e.DateTime == DateTime.Now).OrderBy(e => e.DateTime).First().EventName - @currentVenue.Events.Where(e => e.DateTime == DateTime.Now).OrderBy(e => e.DateTime).First().DateTime</td>
+                    <td>
+                        <a asp-controller="Event" asp-action="ViewEventDetails" asp-route-eventID="@nextEvent.EventID">@nextEvent.EventName</a>
+                        - @nextEvent.DateTime
+                    </td>
                 }
                 else
                 {
                     <td>No upcoming events!</td>
                 }
-                <td>@currentVenue.Events.Count</td>
                 <td>
-                    @if(currentVenue.Events.Any())
-					{
-						<a class="btn btn-outline-primary" asp-controller="Event" asp-action="SearchEventsResults" asp-route-VenueID="@currentVenue.VenueID">@currentVenue.Events.Count</a>
-					}
-					else
-					{
-						<a class="btn btn-outline-primary disabled" asp-controller="Event" asp-action="SearchEventResult" asp-route-VenueID="@currentVenue.VenueID">@currentVenue.Events.Count</a>
-					}
+                    @if (currentVenue.Events.Any())
+                    {
+                        <a class="btn btn-outline-primary" asp-controller="Event" asp-action="SearchEventsResult" asp-route-VenueID="@currentVenue.VenueID">@currentVenue.Events.Count</a>
+                    }
+                    else
+                    {
+                        <span class="btn btn-outline-primary disabled">0</span>
+                    }
                 </td>
-				@if (User.IsInRole("Employee"))
-				{
-					<td>
-						<a class="btn btn-success" asp-controller="Event" asp-action="AddEvent" asp-route-VenueID="@currentVenue.VenueID">New Event</a>
-					</td>
-				}
-				
-                
-
+                @if (User.IsInRole("Employee"))
+                {
+                    <td>
+                        <a class="btn btn-success" asp-controller="Event" asp-action="AddEvent" asp-route-VenueID="@currentVenue.VenueID"><i class="bi bi-plus-circle"></i> New Event</a>
+                    </td>
+                }
             </tr>
         }
-
-
-        
     </tbody>
 
 </table>

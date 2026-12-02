@@ -1,7 +1,7 @@
 ﻿@using SP26ConcertMVCEdwards.ViewModels
 @model EventViewModel
 
-<h1>New Event</h1>
+<h1><i class="bi bi-plus-circle"></i> New Event</h1>
 
 <div asp-validation-summary="All" class="text-danger" ></div>
 
@@ -9,12 +9,12 @@
 
 	<div class="form-group">
 		<label class="form-label">Event Name</label>
-		<input class="form-controll" asp-for="EventName" />
+		<input class="form-control" asp-for="EventName" />
 	</div>
 
 	<div class="form-group">
 		<label class="form-label">Date/Time</label>
-		<input class="form-controll" asp-for="DateTime" />
+		<input class="form-control" asp-for="DateTime" />
 	</div>
 
 	<div class="form-group">
@@ -24,10 +24,10 @@
 
 	<div class="form-group">
 		<label class="form-label">General Admission Price</label>
-		<input class="form-controll" asp-for="GeneralAdmissionPrice" />
+		<input class="form-control" asp-for="GeneralAdmissionPrice" />
 	</div>
 
-	<div class="from-group">
+	<div class="form-group">
 		<label class="form-label">Venue</label>
 		<select class="form-control" asp-for="VenueID" asp-items="@ViewBag.VenueDropdown">
 		</select>
@@ -35,7 +35,7 @@
 
 	<br />
 
-	<button type="submit" class="btn btn-success">Add Event</button>
+	<button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Add Event</button>
 
 
 </form>

@@ -1,31 +1,411 @@
+/* =====================================================================
+   Concert theme: bold & colorful ("festival poster")
+   Colors are defined once here as variables, so they're easy to change.
+   ===================================================================== */
+:root {
+  --c-purple: #7b2ff7;
+  --c-pink: #f107a3;
+  --c-orange: #ff8a00;
+  --c-yellow: #ffd23f;
+  --c-teal: #00c2a8;
+  --c-ink: #1f1235;          /* dark purple-black for text */
+  --c-muted: #6b5e80;
+  --c-bg: #faf7ff;           /* very light lavender page background */
+
+  --g-main: linear-gradient(135deg, var(--c-purple) 0%, var(--c-pink) 55%, var(--c-orange) 100%);
+  --g-soft: linear-gradient(135deg, rgba(123,47,247,.08), rgba(241,7,163,.08), rgba(255,138,0,.08));
+
+  --radius: 16px;
+  --shadow: 0 8px 24px rgba(123, 47, 247, .12);
+  --shadow-hover: 0 14px 32px rgba(241, 7, 163, .22);
+
+  /* make Bootstrap's own colors match the theme */
+  --bs-primary: #7b2ff7;
+  --bs-primary-rgb: 123, 47, 247;
+  --bs-link-color: #7b2ff7;
+  --bs-link-color-rgb: 123, 47, 247;
+  --bs-link-hover-color: #f107a3;
+  --bs-link-hover-color-rgb: 241, 7, 163;
+  --bs-body-color: #1f1235;
+  --bs-body-font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
 html {
   font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
   position: relative;
   min-height: 100%;
 }
 
-body {
-  margin-bottom: 60px;
+@media (min-width: 768px) {
+  html { font-size: 16px; }
 }
 
+body {
+  margin-bottom: 80px;
+  background: var(--c-bg);
+  color: var(--c-ink);
+}
+
+h1, h2, h3, h4, .navbar-brand {
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+/* Page titles get gradient-filled text */
+main h1 {
+  background: var(--g-main);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+/* ---------- Navbar ---------- */
+.navbar-concert {
+  background: var(--g-main);
+  box-shadow: 0 4px 20px rgba(123, 47, 247, .35);
+}
+.navbar-concert .navbar-brand,
+.navbar-concert .nav-link,
+.navbar-concert .btn-link {
+  color: #fff !important;
+}
+.navbar-concert .nav-link {
+  font-weight: 600;
+  border-radius: 999px;
+  padding: .4rem .9rem !important;
+  transition: background .2s;
+}
+.navbar-concert .nav-link:hover,
+.navbar-concert .nav-link.active {
+  background: rgba(255, 255, 255, .2);
+}
+.navbar-concert .navbar-toggler {
+  border-color: rgba(255, 255, 255, .6);
+}
+.navbar-concert .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+  background: var(--c-ink);
+  color: rgba(255, 255, 255, .7) !important;
+}
+.footer a { color: var(--c-yellow); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  border-radius: 999px;
+  font-weight: 600;
+  padding-left: 1.1rem;
+  padding-right: 1.1rem;
+  transition: transform .15s, box-shadow .15s;
+}
+.btn:hover:not(:disabled):not(.disabled) { transform: translateY(-2px); }
+
+.btn-primary,
+.btn-success {
+  background: var(--g-main);
+  border: none;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(241, 7, 163, .3);
+}
+.btn-primary:hover,
+.btn-success:hover {
+  color: #fff;
+  box-shadow: var(--shadow-hover);
+}
+.btn-warning {
+  background: var(--c-yellow);
+  border-color: var(--c-yellow);
+  color: var(--c-ink);
+}
+.btn-danger {
+  background: #ff3d6e;
+  border-color: #ff3d6e;
+}
+.btn-outline-primary {
+  color: var(--c-purple);
+  border-color: var(--c-purple);
+}
+.btn-outline-primary:hover {
+  background: var(--c-purple);
+  border-color: var(--c-purple);
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(241, 7, 163, .45);
+  border-color: var(--c-pink);
+}
+
+/* ---------- Forms & panels ---------- */
+.form-control, .form-select {
+  border-radius: 12px;
+  border-color: #e3d9f5;
+}
+.form-check-input:checked {
+  background-color: var(--c-pink);
+  border-color: var(--c-pink);
+}
+
+.panel {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- Tables ---------- */
+.table {
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.table > thead th {
+  background: var(--g-main);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+.table-bordered > :not(caption) > * > * { border-color: #efe7fb; }
+
+/* ---------- Event cards (Search Events) ---------- */
+.event-card {
+  background: #fff;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  height: 100%;
+  transition: transform .2s, box-shadow .2s;
+}
+.event-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+}
+/* thin gradient strip along the top of each card */
+.event-card::before {
+  content: "";
+  display: block;
+  height: 6px;
+  background: var(--g-main);
+}
+.event-card .card-title a {
+  color: var(--c-ink);
+  text-decoration: none;
+}
+.event-card .card-title a:hover { color: var(--c-pink); }
+.event-meta {
+  color: var(--c-muted);
+  font-size: .95rem;
+  margin-bottom: .35rem;
+}
+.event-meta i { color: var(--c-pink); margin-right: .35rem; }
+
+/* calendar-style date badge */
+.date-badge {
+  flex: 0 0 auto;
+  width: 64px;
+  border-radius: 12px;
+  text-align: center;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(123, 47, 247, .2);
+  background: #fff;
+}
+.date-badge .month {
+  display: block;
+  background: var(--g-main);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  padding: 2px 0;
+}
+.date-badge .day {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 2px 0;
+  color: var(--c-ink);
+}
+.date-badge.tbd .day { font-size: 1rem; padding: 10px 0; }
+
+.badge-past {
+  background: #e9e4f2;
+  color: var(--c-muted);
+}
+
+/* ---------- Seat chart (Purchase Ticket) ---------- */
+.stage {
+  background: var(--g-main);
+  color: #fff;
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: .3em;
+  padding: .6rem;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;  /* curved bottom like a stage edge */
+  margin: 0 auto 1.25rem;
+  max-width: 700px;
+  box-shadow: 0 10px 30px rgba(241, 7, 163, .35);
+}
+
+/* all sections side by side on wide screens (4 across), wrapping to 2 or 1 on smaller ones */
+.seating-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+}
+.section-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: .75rem .9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.section-card h3 {
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--c-purple);
+  margin-bottom: .25rem;
+}
+.row-heading {
+  align-self: flex-start;
+  font-size: .65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--c-muted);
+  margin-bottom: .15rem;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .3rem;
+  align-self: stretch;
+}
+/* row number in a small circle instead of a wide "Row 1" label */
+.row-label {
+  flex: 0 0 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #f1eafd;
+  color: var(--c-purple);
+  font-size: .7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.seat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  flex: 1;
+  justify-content: center;
+}
+
+.seat {
+  position: relative;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .75rem;
+  font-weight: 700;
+  border-radius: 9px 9px 5px 5px;   /* rounded top like a seat back */
+  cursor: pointer;
+  user-select: none;
+  transition: transform .12s, box-shadow .12s, background .12s;
+}
+.seat input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.seat.available {
+  background: #e6fbf7;
+  border: 2px solid var(--c-teal);
+  color: #007a69;
+}
+.seat.available:hover {
+  transform: scale(1.12);
+  box-shadow: 0 4px 10px rgba(0, 194, 168, .35);
+}
+.seat:has(input:checked) {
+  background: var(--g-main);
+  border-color: transparent;
+  color: #fff;
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(241, 7, 163, .45);
+}
+.seat:has(input:focus-visible) {
+  outline: 3px solid var(--c-yellow);
+  outline-offset: 2px;
+}
+.seat.held, .seat.sold { cursor: not-allowed; }
+.seat.held {
+  background: #fff6d6;
+  border: 2px dashed #e0b100;
+  color: #9a7a00;
+}
+.seat.sold {
+  background: #ece8f1;
+  border: 2px solid #cfc6db;
+  color: #a79bb8;
+  text-decoration: line-through;
+}
+
+.seat-legend {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 5px;
+  vertical-align: middle;
+  margin-right: .3rem;
+}
+.seat-legend.available { background: #e6fbf7; border: 2px solid var(--c-teal); }
+.seat-legend.selected  { background: var(--g-main); }
+.seat-legend.held      { background: #fff6d6; border: 2px dashed #e0b100; }
+.seat-legend.sold      { background: #ece8f1; border: 2px solid #cfc6db; }
+
+/* sticky order summary so the total is always visible while picking seats */
+.purchase-summary {
+  position: sticky;
+  bottom: 1rem;
+  background: var(--c-ink);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 1rem 1.5rem;
+  box-shadow: 0 10px 30px rgba(31, 18, 53, .35);
+  z-index: 10;
+}
+.purchase-summary .total {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--c-yellow);
+}
+
+/* ---------- Identity pages (login/register) keep their floating labels ---------- */
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
 }
-
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }

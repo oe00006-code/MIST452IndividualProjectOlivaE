@@ -5,10 +5,12 @@
 
 <div class="text-center">
     <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <p>Find a venue on the map. Pink pins have upcoming events; the number is how many. Click a pin to see its events.</p>
 </div>
 
-<div id="map" style="width: 100%; height: 500px;"></div>
+<div class="panel p-0 overflow-hidden">
+    <div id="map" style="width: 100%; height: 500px;"></div>
+</div>
 <link rel="stylesheet" href="https://atlas.microsoft.com/sdk/css/atlas.min.css?api-version=3.0" />
 <script src="https://atlas.microsoft.com/sdk/js/atlas.min.js?api-version=3.0"></script>
 <script>
@@ -29,19 +31,48 @@
         map.sources.add(datasource);
 
         var mapMarkers = @Html.Raw(ViewBag.MapMarkers);
+        var eventsUrl = "@Url.Action("SearchEventsResult", "Event")";
+
+        //one popup, reused: shows the venue's event info when you hover a pin
+        var popup = new atlas.Popup({ pixelOffset: [0, -35], closeButton: false });
+
         mapMarkers.forEach(eachMapMarker);
 
         function eachMapMarker(item, index, arr) {
             var marker = new atlas.HtmlMarker({
                 color: item.Color,
-                text: item.Label,
+                text: String(item.UpcomingEventCount),
                 position: [item.Longitude, item.Latitude],
             })
             map.markers.add(marker);
-            map.events.add('click', marker, () => {
-                window.location.href = "";
-            });
 
+            //hover: show venue name, number of upcoming events, and the next one
+            map.events.add('mouseover', marker, () => {
+                var div = document.createElement('div');
+                div.style.padding = '8px';
+                var title = document.createElement('strong');
+                title.textContent = item.Label;
+                div.appendChild(title);
+                var info = document.createElement('div');
+                info.textContent = item.UpcomingEventCount + " upcoming event(s)";
+                div.appendChild(info);
+                if (item.NextEvent) {
+                    var next = document.createElement('div');
+                    next.textContent = "Next: " + item.NextEvent;
+                    div.appendChild(next);
+                }
+                var hint = document.createElement('small');
+                hint.textContent = "Click the pin to see this venue's events";
+                div.appendChild(hint);
+                popup.setOptions({ content: div, position: [item.Longitude, item.Latitude] });
+                popup.open(map);
+            });
+            map.events.add('mouseout', marker, () => popup.close());
+
+            //click: go to the list of events at this venue
+            map.events.add('click', marker, () => {
+                window.location.href = eventsUrl + "?VenueID=" + item.ID;
+            });
         }
 
     });

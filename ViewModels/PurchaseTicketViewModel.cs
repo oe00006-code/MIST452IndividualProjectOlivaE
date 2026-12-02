@@ -1,13 +1,24 @@
-﻿namespace SP26ConcertMVCEdwards.ViewModels
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+
+namespace SP26ConcertMVCEdwards.ViewModels
 {
     public class PurchaseTicketViewModel
     {
+        //the only values the form sends back are EventID and SelectedSeatIDs
         public int EventID { get; set; }
-        public string EventName { get; set; }
-        public DateTime EventDateTime { get; set; }
-        public decimal Price { get; set; }
-        public string VenueName { get; set; }
         public List<int> SelectedSeatIDs { get; set; } = new List<int>();
+
+        //display-only values: the controller fills these in from the database,
+        //so they are skipped during validation (otherwise every purchase fails as "required")
+        [ValidateNever]
+        public string EventName { get; set; }
+        [ValidateNever]
+        public DateTime EventDateTime { get; set; }
+        [ValidateNever]
+        public decimal Price { get; set; }
+        [ValidateNever]
+        public string VenueName { get; set; }
+        [ValidateNever]
         public List<SectionViewModel> Sections { get; set; } = new List<SectionViewModel>();
 
         public decimal TotalPrice => SelectedSeatIDs.Count * Price;

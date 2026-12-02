@@ -36,7 +36,12 @@ namespace SP26ConcertMVCEdwards.Models
 
         public Event FindEvent(int eventID)
         {
-            return this.database.Events.Include(e => e.Venue).Where(e => e.EventID == eventID).FirstOrDefault();
+            return this.database.Events
+                .Include(e => e.Venue)
+                .Include(e => e.Artists)
+                .Include(e => e.Tickets)
+                .Where(e => e.EventID == eventID)
+                .FirstOrDefault();
         }
 
         public List<Event> GetAllEvents()
@@ -44,6 +49,7 @@ namespace SP26ConcertMVCEdwards.Models
             return database.Events
             .Include(e => e.Artists).ThenInclude(a => a.Genres)
             .Include(e => e.Venue)
+            .Include(e => e.Tickets)
             .ToList();
         }
     }

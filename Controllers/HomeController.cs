@@ -28,6 +28,20 @@ namespace SP26ConcertMVCEdwards.Controllers
                 if (venue.Latitude.HasValue && venue.Longitude.HasValue)
                 {
                     MapMarker mapMarker = new MapMarker(venue.Latitude.Value, venue.Longitude.Value, venue.VenueName, venue.VenueID);
+
+                    //upcoming events at this venue, soonest first
+                    List<Event> upcoming = venue.Events
+                        .Where(e => e.DateTime.HasValue && e.DateTime.Value >= DateTime.Now)
+                        .OrderBy(e => e.DateTime)
+                        .ToList();
+
+                    mapMarker.UpcomingEventCount = upcoming.Count;
+                    if (upcoming.Any())
+                    {
+                        mapMarker.Color = "#f107a3";
+                        mapMarker.NextEvent = upcoming.First().EventName + " - " + upcoming.First().DateTime.Value.ToString("MMM d, yyyy h:mm tt");
+                    }
+
                     mapMarkers.Add(mapMarker);
 
                 }

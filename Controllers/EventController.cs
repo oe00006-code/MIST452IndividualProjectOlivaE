@@ -23,9 +23,22 @@ namespace SP26ConcertMVCEdwards.Controllers
             this.iGenreRepo = genreRepo;
         }
 
+        //true if another event is already booked at the same venue in the same hour
+        //(the event being edited is skipped, so it doesn't count as a duplicate of itself)
+        private bool IsDuplicateEvent(EventViewModel viewModel)
+        {
+            DateTime newDate = viewModel.DateTime.Value;
+            return this.iEventRepo.GetAllEvents().Any(e =>
+                e.EventID != viewModel.EventID &&
+                e.Venue.VenueID == viewModel.VenueID &&
+                e.DateTime != null &&
+                e.DateTime.Value.Date == newDate.Date &&
+                e.DateTime.Value.Hour == newDate.Hour);
+        }
+
         public void CreateDropdowns()
         {
-            ViewData["ArtistDropdown"] = new SelectList(this.iArtistRepo.GetAllArtists(), "AristID", "FullName");
+            ViewData["ArtistDropdown"] = new SelectList(this.iArtistRepo.GetAllArtists(), "ArtistID", "FullName");
 
             ViewData["VenueDropdown"] = new SelectList(this.iVenueRepo.GetAllVenues(), "VenueID", "VenueName");
 
@@ -75,7 +88,8 @@ namespace SP26ConcertMVCEdwards.Controllers
             }
 
             //sort by closest events first 
-            events = events.OrderByDescending(e => e.DateTime).ToList();
+            //(events with a TBD date go last)
+            events = events.OrderBy(e => e.DateTime == null).ThenBy(e => e.DateTime).ToList();
             //return result
             viewModel.SearchResult = events;
 
@@ -85,8 +99,8 @@ namespace SP26ConcertMVCEdwards.Controllers
         }
            
 
-        [HttpGet] //get method, present the user w blank form for data thwey want to add, take that info and process it 
-        [Authorize]
+        [HttpGet] //get method, present the user w blank form for data thwey want to add, take that info and process it
+        [Authorize(Roles = "Employee")]
         public IActionResult AddEvent(int? venueID)
         {
             //present the user with a form 
@@ -106,38 +120,29 @@ namespace SP26ConcertMVCEdwards.Controllers
             return View(viewModel);
         }
 
-        [HttpPost] //submit the form , post patch delete , eneter post , general validation 
-        [Authorize]
+        [HttpPost] //submit the form , post patch delete , eneter post , general validation
+        [Authorize(Roles = "Employee")]
         public IActionResult AddEvent(EventViewModel viewModel)
         {
             CreateDropdowns();
-            //input vailidation 
+            //input vailidation
             if (!ModelState.IsValid)
             {
-                return View();
+                return View(viewModel);
             }
 
-            //venue cannot have two events at the same time 
-            //venue cannot have two events at the same time with te same name (duplicate)
-            //viewModel.DateTime.Value = 0; //im missing soemthing here 
-            List<Event> events = this.iEventRepo.GetAllEvents();
-            if(events.Any(e => 
-            e.Venue.VenueID == viewModel.VenueID && 
-            e.DateTime != null && 
-            e.DateTime.Value.Year == viewModel.DateTime.Value.Year &&
-            e.DateTime.Value.Month == viewModel.DateTime.Value.Month &&
-            e.DateTime.Value.Day == viewModel.DateTime.Value.Day &&
-            e.DateTime.Value.Hour == viewModel.DateTime.Value.Hour))
+            //venue cannot have two events at the same time
+            if (IsDuplicateEvent(viewModel))
             {
                 //error
                 ModelState.AddModelError("Duplicate", "An event at this location and date/time already exists!");
                 return View(viewModel);
             }
 
-            //event should not be in the past 
+            //event should not be in the past
             if (viewModel.DateTime < DateTime.Now)
             {
-                ModelState.AddModelError("EventPast", "his location and date/time is in the past!");
+                ModelState.AddModelError("EventPast", "This date/time is in the past!");
                 return View(viewModel);
             }
 
@@ -178,6 +183,7 @@ namespace SP26ConcertMVCEdwards.Controllers
                 return RedirectToAction("SearchEvents");
             }
             
+            viewModel.EventID = @event.EventID;
             viewModel.EventName = @event.EventName;
             viewModel.DateTime = @event.DateTime;
             viewModel.GeneralAdmissionPrice = @event.GeneralAdmissionPrice;
@@ -186,7 +192,7 @@ namespace SP26ConcertMVCEdwards.Controllers
 
             CreateDropdowns();
 
-            //user fills out the form 
+            //user fills out the form
 
 
             return View(viewModel);
@@ -196,22 +202,16 @@ namespace SP26ConcertMVCEdwards.Controllers
         [Authorize(Roles = "Employee")]
         public IActionResult EditEvent(EventViewModel viewModel)
         {
-            //input validation 
+            CreateDropdowns();
+
+            //input validation
             if(!ModelState.IsValid)
             {
                 return View(viewModel);
             }
 
-            //venue cannot have two events at the same time 
-            //venue cannot have two events at the same time with te same name (duplicate)
-            //viewModel.DateTime.Value = 0; //im missing soemthing here 
-            List<Event> events = this.iEventRepo.GetAllEvents();
-            if (events.Any(e => e.Venue.VenueID == viewModel.VenueID &&
-            e.DateTime != null &&
-            e.DateTime.Value.Year == viewModel.DateTime.Value.Year &&
-            e.DateTime.Value.Month == viewModel.DateTime.Value.Month &&
-            e.DateTime.Value.Day == viewModel.DateTime.Value.Day &&
-            e.DateTime.Value.Hour == viewModel.DateTime.Value.Hour))
+            //venue cannot have two events at the same time
+            if (IsDuplicateEvent(viewModel))
             {
                 //error
                 ModelState.AddModelError("Duplicate", 
@@ -285,6 +285,7 @@ namespace SP26ConcertMVCEdwards.Controllers
                 return RedirectToAction("SearchEvents");
             }
 
+            viewModel.EventID = @event.EventID;
             viewModel.EventName = @event.EventName;
             viewModel.DateTime = @event.DateTime;
             viewModel.GeneralAdmissionPrice = @event.GeneralAdmissionPrice;
@@ -293,10 +294,11 @@ namespace SP26ConcertMVCEdwards.Controllers
 
             CreateDropdowns();
 
-            //user fills out the form 
+            //user fills out the form
             return View(viewModel);
         }
 
+        [HttpPost]
         [Authorize(Roles = "Admin")]
         public IActionResult DeleteEvent(EventViewModel viewModel)
         {
@@ -306,7 +308,7 @@ namespace SP26ConcertMVCEdwards.Controllers
                 return RedirectToAction("SearchEvents");
             }
 
-            //find the exisitng event 
+            //find the exisitng event
             Event @event = this.iEventRepo.FindEvent(viewModel.EventID);
 
             if (@event == null)
@@ -314,14 +316,23 @@ namespace SP26ConcertMVCEdwards.Controllers
                 return RedirectToAction("SearchEvents");
             }
 
-            //event should not be in the past 
+            //the form's inputs are disabled (read-only), so the browser doesn't send them back
+            //refill them from the database in case we need to show the page again with an error
+            viewModel.EventName = @event.EventName;
+            viewModel.DateTime = @event.DateTime;
+            viewModel.GeneralAdmissionPrice = @event.GeneralAdmissionPrice;
+            viewModel.OpenSeatingAvailable = @event.OpenSeatingAvailable;
+            viewModel.VenueID = @event.Venue.VenueID;
+            CreateDropdowns();
+
+            //event should not be in the past
             if (@event.DateTime <= DateTime.Now)
             {
                 ModelState.AddModelError("EventPast", "This event has already taken place!");
                 return View("ConfirmDeleteEvent", viewModel);
             }
 
-            // if any tickets sold 
+            // if any tickets sold
             if(@event.Tickets.Any())
             {
                 ModelState.AddModelError("TicketsSold", "This event already has tickets sold!");

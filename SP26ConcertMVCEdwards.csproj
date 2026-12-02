@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\source\repos\SP26ConcertClassLibraryEdwards\SP26ConcertClassLibraryEdwards.csproj" />
+    <ProjectReference Include="..\source\repos\SP26ConcertClassLibraryEdwards\SP26ConcertClassLibraryEdwards.csproj" />
   </ItemGroup>
 
   <ItemGroup>

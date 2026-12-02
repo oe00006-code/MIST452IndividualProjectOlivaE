@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "Revenue by Venue";
+    decimal totalRevenue = (decimal)ViewData["TotalRevenue"];
+}
+
+<h1><i class="bi bi-bar-chart-line"></i> Revenue by Venue</h1>
+<p class="text-muted">Total ticket revenue across all venues: <strong>@totalRevenue.ToString("C")</strong>. Click a bar to see that venue's events.</p>
+
+<div class="panel"><div id="revenueChart" style="height: 400px; width: 100%;"></div></div>
+
+@section Scripts {
+    <script src="https://cdn.canvasjs.com/canvasjs.min.js"></script>
+    <script>
+        window.onload = function () {
+            var dataPoints = @Html.Raw(ViewData["DataPoints"]);
+
+            //theme colors: purple, pink, orange, teal, yellow
+            CanvasJS.addColorSet("concert", ["#7b2ff7", "#f107a3", "#ff8a00", "#00c2a8", "#ffd23f"]);
+
+            var chart = new CanvasJS.Chart("revenueChart", {
+                colorSet: "concert",
+                backgroundColor: "transparent",
+                animationEnabled: true,
+                theme: "light2",
+                axisY: {
+                    title: "Revenue",
+                    prefix: "$",
+                    minimum: 0
+                },
+                axisX: {
+                    title: "Venue"
+                },
+                data: [{
+                    type: "column",
+                    yValueFormatString: "$#,##0.00",
+                    indexLabel: "{y}",
+                    toolTipContent: "{label}: {y}",
+                    click: function (e) {
+                        //go to the events at the venue that was clicked
+                        window.location.href = "@Url.Action("SearchEventsResult", "Event")?VenueID=" + e.dataPoint.ID;
+                    },
+                    dataPoints: dataPoints.map(function (p) {
+                        return { label: p.Label, y: p.Y, ID: p.ID };
+                    })
+                }]
+            });
+            chart.render();
+        };
+    </script>
+}

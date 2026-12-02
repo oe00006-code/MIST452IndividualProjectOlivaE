@@ -1,20 +1,22 @@
 ﻿@using SP26ConcertMVCEdwards.ViewModels
 @model EventViewModel
 
-<h1>Confirm Delete Event?</h1>
+<h1><i class="bi bi-exclamation-octagon"></i> Delete Event?</h1>
 
 <div asp-validation-summary="All" class="text-danger"></div>
 
 <form asp-controller="Event" asp-action="DeleteEvent" method="post">
 
+	<input type="hidden" asp-for="EventID" />
+
 	<div class="form-group">
 		<label class="form-label">Event Name</label>
-		<input class="form-controll" asp-for="EventName" disabled />
+		<input class="form-control" asp-for="EventName" disabled />
 	</div>
 
 	<div class="form-group">
 		<label class="form-label">Date/Time</label>
-		<input class="form-controll" asp-for="DateTime" disabled />
+		<input class="form-control" asp-for="DateTime" disabled />
 	</div>
 
 	<div class="form-group">
@@ -24,10 +26,10 @@
 
 	<div class="form-group">
 		<label class="form-label">General Admission Price</label>
-		<input class="form-controll" asp-for="GeneralAdmissionPrice" disabled />
+		<input class="form-control" asp-for="GeneralAdmissionPrice" disabled />
 	</div>
 
-	<div class="from-group">
+	<div class="form-group">
 		<label class="form-label">Venue</label>
 		<select class="form-control" asp-for="VenueID" asp-items="@ViewBag.VenueDropdown" disabled>
 		</select>
@@ -35,7 +37,7 @@
 
 	<br />
 
-	<button type="submit" class="btn btn-danger">Delete Event</button>
+	<button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Delete Event</button>
 
 
 </form>

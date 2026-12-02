@@ -1,14 +1,46 @@
 ﻿@using SP26ConcertMVCEdwards.ViewModels
 @model EventViewModel
-<h1>Edit Event</h1>
+@{
+	ViewData["Title"] = "Edit Event";
+}
 
-<div asp-validation-summary="All" class="text-danger"></div>			
-@using SP26ConcertMVCEdwards.ViewModels
+<h1><i class="bi bi-pencil-square"></i> Edit Event</h1>
 
+<div asp-validation-summary="All" class="text-danger"></div>
 
-<div asp-validation-summary="All" class="text-danger"></div>			
 <form asp-controller="Event" asp-action="EditEvent" method="post">
 
+	<input type="hidden" asp-for="EventID" />
 
+	<div class="form-group">
+		<label class="form-label">Event Name</label>
+		<input class="form-control" asp-for="EventName" />
+	</div>
+
+	<div class="form-group">
+		<label class="form-label">Date/Time</label>
+		<input class="form-control" asp-for="DateTime" />
+	</div>
+
+	<div class="form-group">
+		<label class="form-label">Open Seating?</label>
+		<input class="form-check-input" asp-for="OpenSeatingAvailable" type="checkbox" />
+	</div>
+
+	<div class="form-group">
+		<label class="form-label">General Admission Price</label>
+		<input class="form-control" asp-for="GeneralAdmissionPrice" />
+	</div>
+
+	<div class="form-group">
+		<label class="form-label">Venue</label>
+		<select class="form-control" asp-for="VenueID" asp-items="@ViewBag.VenueDropdown">
+		</select>
+	</div>
+
+	<br />
+
+	<a class="btn btn-secondary" asp-controller="Event" asp-action="SearchEvents">Cancel</a>
+	<button type="submit" class="btn btn-warning"><i class="bi bi-save"></i> Save Changes</button>
 
 </form>

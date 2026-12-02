@@ -8,6 +8,8 @@ namespace SP26ConcertMVCEdwards.ViewModels
         public int EventID { get; set; }
         [Required]
         public string EventName { get; set; }
+        [Required]
+        [Display(Name = "Date/Time")]
         public DateTime? DateTime { get; set; }
         [Required]
         public bool OpenSeatingAvailable { get; set; }

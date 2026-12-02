@@ -4,135 +4,143 @@
     ViewData["Title"] = "Search Events";
 }
 
-<div class="row">
-    <div class="col-md-6">
-        <h1>Search Events</h1>
-    </div>
-    <div class="col-md-6" style="text-align: right">
-        <a class="btn btn-success" asp-controller="Event" asp-action="AddEvent">New Event</a>
-    </div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h1><i class="bi bi-search-heart"></i> Search Events</h1>
+    @if (User.IsInRole("Employee"))
+    {
+        <a class="btn btn-success" asp-controller="Event" asp-action="AddEvent"><i class="bi bi-plus-circle"></i> New Event</a>
+    }
 </div>
-<form asp-controller="Event" asp-action="SearchEventsResult" method="get">
 
-    <div class="row">
-        <div class="form-group col-md-4">
-            <label class="form-label">Date Time</label>
+<form asp-controller="Event" asp-action="SearchEventsResult" method="get" class="panel">
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label" asp-for="DateTime"><i class="bi bi-calendar3"></i> Date</label>
             <input class="form-control" asp-for="DateTime" />
         </div>
 
-        <div class="form-group col-md-8">
-            <label class="form-label">Event Name</label>
-            <input class="form-control" asp-for="EventName" />
+        <div class="col-md-8">
+            <label class="form-label" asp-for="EventName"><i class="bi bi-music-note-list"></i> Event Name</label>
+            <input class="form-control" asp-for="EventName" placeholder="e.g. Country Concert" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label" asp-for="ArtistID"><i class="bi bi-mic"></i> Artist</label>
+            <select class="form-select" asp-for="ArtistID" asp-items="@ViewBag.ArtistDropdown">
+                <option value="">Any artist</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label" asp-for="VenueID"><i class="bi bi-geo-alt"></i> Venue</label>
+            <select class="form-select" asp-for="VenueID" asp-items="@ViewBag.VenueDropdown">
+                <option value="">Any venue</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label" asp-for="GenreID"><i class="bi bi-vinyl"></i> Genre</label>
+            <select class="form-select" asp-for="GenreID" asp-items="@ViewBag.GenreDropdown">
+                <option value="">Any genre</option>
+            </select>
         </div>
     </div>
 
-    <div class="row">
-        <div class="form-group col-md-4">
-            <label class="form-label">Artist</label>
-            <select class="form-control" asp-for="ArtistID" asp-items="@ViewBag.ArtistDropdown">
-                <option value=null>None Selected</option>
-            </select>
-        </div>
-
-        <div class="form-group col-md-4">
-            <label class="form-label">Venue</label>
-            <select class="form-control" asp-for="VenueID" asp-items="@ViewBag.VenueDropdown">
-                <option value=null>None Selected</option>
-            </select>
-        </div>
-
-        <div class="form-group col-md-4">
-            <label class="form-label">Genre</label>
-            <select class="form-control" asp-for="GenreID" asp-items="@ViewBag.GenreDropdown">
-                <option value=null>None Selected</option>
-            </select>
-        </div>
+    <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+        <a class="btn btn-outline-primary" asp-controller="Event" asp-action="SearchEventsResult"><i class="bi bi-grid"></i> Show All</a>
     </div>
-
-    <br />
-
-    <button class="btn btn-primary" type="submit">Search</button>
 </form>
 
 @if (Model.SearchResult != null)
 {
-
-    <br />
-    <hr />
-    <br />
-
-
-    //<div asp-validation-summary="All" class="text-danger"></div>
-
     @if (Model.SearchResult.Any())
     {
-        <table class="table table-bordered table-striped">
-            <thead>
-                <tr>
-                    <th>Date & Time</th>
-                    <th>Event Name</th>
-                    <th>Artist(s)</th>
-                    <th>Venue</th>
-                    @if (User.IsInRole("Employee"))
-                    {
-                        <th>Actions</th>
-                    }
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (Event currentEvent in Model.SearchResult)
-                {
-                    <tr>
-                        @if (currentEvent.DateTime != null)
-                        {
-                            <td>@currentEvent.DateTime</td>
-                        }
-                        else
-                        {
-                            <td>TBD</td>
-                        }
-                        <td>
-                            <a asp-controller="Event" asp-action="ViewEventDetails" asp-route-eventID="@currentEvent.EventID">
-                                @currentEvent.EventName
-                            </a>
-                        </td>
-                        <td>
-                            @if (currentEvent.Artists.Any())
-                            {
-                                <ul>
-                                    @foreach (Artist artist in currentEvent.Artists)
-                                    {
-                                        <li>@artist.FullName</li>
-                                    }
-                                </ul>
-                            }
-                            else
-                            {
-                                <span>Artist TBD</span>
-                            }
-                        </td>
-                        <td>
-                            <p>@currentEvent.Venue.VenueName</p>
-                            <p>@currentEvent.Venue.AddressFriendlyName</p>
-                        </td>
-                        @if (User.IsInRole("Employee"))
-                        {
-                            <td>
-                                <a class="btn btn-warning" asp-controller="Event" asp-action="EditEvent" asp-route-eventID="@currentEvent.EventID">Edit</a>
+        <p class="text-muted mb-3">@Model.SearchResult.Count event(s) found</p>
 
-                                @if (!(currentEvent.DateTime.Value <= DateTime.Now || currentEvent.Tickets.Any()))
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (Event currentEvent in Model.SearchResult)
+            {
+                bool hasDate = currentEvent.DateTime.HasValue;
+                bool isUpcoming = hasDate && currentEvent.DateTime.Value > DateTime.Now;
+
+                <div class="col">
+                    <div class="card event-card">
+                        <div class="card-body d-flex flex-column">
+
+                            <div class="d-flex gap-3 mb-3">
+                                @if (hasDate)
                                 {
-                                    <a class="btn btn-danger" asp-controller="Event" asp-action="ConfirmDeleteEvent" asp-route-eventID="@currentEvent.EventID">Delete</a>
+                                    <div class="date-badge">
+                                        <span class="month">@currentEvent.DateTime.Value.ToString("MMM").ToUpper()</span>
+                                        <span class="day">@currentEvent.DateTime.Value.Day</span>
+                                    </div>
                                 }
-                            </td>
-                        }
-                    </tr>
-                }
-            </tbody>
-        </table>
+                                else
+                                {
+                                    <div class="date-badge tbd">
+                                        <span class="month">DATE</span>
+                                        <span class="day">TBD</span>
+                                    </div>
+                                }
+                                <div>
+                                    <h5 class="card-title mb-1">
+                                        <a asp-controller="Event" asp-action="ViewEventDetails" asp-route-eventID="@currentEvent.EventID">@currentEvent.EventName</a>
+                                    </h5>
+                                    @if (hasDate)
+                                    {
+                                        <div class="event-meta"><i class="bi bi-clock"></i>@currentEvent.DateTime.Value.ToString("ddd, MMM d, yyyy · h:mm tt")</div>
+                                    }
+                                    @if (!isUpcoming && hasDate)
+                                    {
+                                        <span class="badge badge-past">Past event</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="event-meta">
+                                <i class="bi bi-mic"></i>
+                                @if (currentEvent.Artists.Any())
+                                {
+                                    @string.Join(", ", currentEvent.Artists.Select(a => a.FullName))
+                                }
+                                else
+                                {
+                                    <span>Artist TBD</span>
+                                }
+                            </div>
+                            <div class="event-meta">
+                                <i class="bi bi-geo-alt"></i>@currentEvent.Venue.VenueName
+                                <span class="d-block small ms-4">@currentEvent.Venue.AddressFriendlyName</span>
+                            </div>
+
+                            <div class="mt-auto pt-3 d-flex flex-wrap gap-2">
+                                <a class="btn btn-primary btn-sm" asp-controller="Event" asp-action="ViewEventDetails" asp-route-eventID="@currentEvent.EventID">
+                                    <i class="bi bi-ticket-perforated"></i> @(isUpcoming ? "Get Tickets" : "View Details")
+                                </a>
+                                @if (User.IsInRole("Employee") && isUpcoming)
+                                {
+                                    <a class="btn btn-warning btn-sm" asp-controller="Event" asp-action="EditEvent" asp-route-eventID="@currentEvent.EventID"><i class="bi bi-pencil"></i> Edit</a>
+                                }
+                                @if (User.IsInRole("Admin") && isUpcoming && !currentEvent.Tickets.Any())
+                                {
+                                    <a class="btn btn-danger btn-sm" asp-controller="Event" asp-action="ConfirmDeleteEvent" asp-route-eventID="@currentEvent.EventID"><i class="bi bi-trash"></i> Delete</a>
+                                }
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
     }
     else
     {
-        <h3 class="text-danger">No search results!</h3>
+        <div class="panel text-center">
+            <i class="bi bi-emoji-frown" style="font-size: 2.5rem; color: var(--c-pink);"></i>
+            <h3 class="mt-2">No events match your search</h3>
+            <p class="text-muted mb-0">Try fewer filters, or click "Show All".</p>
+        </div>
     }
 }

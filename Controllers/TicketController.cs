@@ -102,10 +102,10 @@ namespace SP26ConcertMVCEdwards.Controllers
 
             if (!ModelState.IsValid)
             {
-                viewModel.Price = @event.GeneralAdmissionPrice;
-                viewModel.Sections = BuildSections(venue, unavailableSeats);
-                viewModel.VenueName = venue.VenueName;
-                return View("ConfirmPurchaseTicket", viewModel);
+                //rebuild the whole page (event name, date, seat map) and keep the user's seat picks
+                PurchaseTicketViewModel redisplay = BuildPurchaseTicketViewModel(@event);
+                redisplay.SelectedSeatIDs = selectedSeatIDs.Where(id => !unavailableSeats.ContainsKey(id)).ToList();
+                return View("ConfirmPurchaseTicket", redisplay);
             }
 
             AppUser user = this.iAppUserRepo.GetCurrentAppUser();
@@ -141,15 +141,17 @@ namespace SP26ConcertMVCEdwards.Controllers
 
         private List<SectionViewModel> BuildSections(Venue venue, Dictionary<int, Ticket> eventTickets)
         {
-            return venue.Sections.Select(section => new SectionViewModel
+            //the database returns sections/rows/seats in no set order, so sort them
+            //(by length first so "Row 10" comes after "Row 9", not after "Row 1")
+            return venue.Sections.OrderBy(s => s.SectionName.Length).ThenBy(s => s.SectionName).Select(section => new SectionViewModel
             {
                 SectionID = section.SectionID,
                 SectionName = section.SectionName,
-                Rows = section.Rows.Select(row => new RowViewModel
+                Rows = section.Rows.OrderBy(r => r.Name.Length).ThenBy(r => r.Name).Select(row => new RowViewModel
                 {
                     RowID = row.RowID,
                     RowName = row.Name,
-                    Seats = row.Seats.Select(seat => new SeatViewModel
+                    Seats = row.Seats.OrderBy(s => s.Name.Length).ThenBy(s => s.Name).Select(seat => new SeatViewModel
                     {
                         SeatID = seat.SeatID,
                         SeatName = seat.Name,
@@ -165,9 +167,14 @@ namespace SP26ConcertMVCEdwards.Controllers
         {
             AppUser user = this.iAppUserRepo.GetCurrentAppUser();
 
-            IEnumerable<Ticket> tickets = this.iTicketRepo.GetAllTickets();
+            if (user == null)
+            {
+                return Challenge();
+            }
 
-            tickets = tickets.Where(t => t.AppUser == user).ToList();
+            List<Ticket> tickets = this.iTicketRepo.GetAllTickets()
+                .Where(t => t.AppUser != null && t.AppUser.Id == user.Id)
+                .ToList();
 
             return View(tickets);
         }

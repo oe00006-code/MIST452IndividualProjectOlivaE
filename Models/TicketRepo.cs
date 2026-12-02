@@ -21,8 +21,9 @@ namespace SP26ConcertMVCEdwards.Models
         public List<Ticket> GetAllTickets()
         {
             return this.database.Tickets
-                .Include(t => t.Event)
-                .Include(t => t.Seat)
+                .Include(t => t.AppUser)
+                .Include(t => t.Event).ThenInclude(e => e.Venue)
+                .Include(t => t.Seat).ThenInclude(s => s.Row).ThenInclude(r => r.Section)
                 .ToList();
         }
     }

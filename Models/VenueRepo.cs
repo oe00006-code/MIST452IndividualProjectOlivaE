@@ -25,7 +25,7 @@ namespace SP26ConcertMVCEdwards.Models
         public List<Venue> GetAllVenues()
         {
             //Connect to DB
-            return database.Venues.ToList();
+            return database.Venues.Include(v => v.Events).ToList();
             //Get all venues 
 
             //return 
